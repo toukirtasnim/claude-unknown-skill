@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "/home/demo/some-other-project": {"hasTrustDialogAccepted": true},
+    "/home/demo/untrusted-project": {"hasTrustDialogAccepted": false}
+  }
+}

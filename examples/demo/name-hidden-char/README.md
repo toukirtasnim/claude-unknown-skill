@@ -1,0 +1,1 @@
+Breaks: the skill folder name contains a zero-width space (U+200B) after "demo" — the user types the visible name "demoskill". Expected verdict: cause 2 (name). Run via `demo name-hidden-char`: the bad name is generated at demo runtime so no UTF-8 filename is stored in git.
