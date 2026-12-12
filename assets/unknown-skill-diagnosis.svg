@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="348" viewBox="0 0 920 348" role="img" aria-label="claude-unknown-skill — one cause, one fix">
+<rect width="920" height="348" rx="16" fill="#0d1117"/>
+<rect width="920" height="48" rx="16" fill="#161b22"/>
+<circle cx="30" cy="24" r="7" fill="#ff5f57"/><circle cx="54" cy="24" r="7" fill="#febc2e"/><circle cx="78" cy="24" r="7" fill="#28c840"/>
+<text x="104" y="31" fill="#e6edf3" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="17">claude-unknown-skill — one cause, one fix</text>
+<text x="36" y="92" fill="#ff7b72" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19">Unknown skill: demo-skill</text>
+<text x="36" y="126" fill="#e6edf3" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19">$ python3 claude-unknown-skill diagnose demo-skill \</text>
+<text x="36" y="160" fill="#e6edf3" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19">    --project examples/demo/layout-singular</text>
+<text x="36" y="194" fill="#ffa657" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19">Cause: layout — skill is in the wrong place</text>
+<text x="36" y="228" fill="#7ee787" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19">Fix: mkdir -p .claude/skills/demo-skill &amp;&amp; mv \</text>
+<text x="36" y="262" fill="#7ee787" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19">  .claude/skill/demo-skill/SKILL.md .claude/skills/demo-skill/SKILL.md</text>
+<text x="36" y="296" fill="#79c0ff" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19">7/7 demos passed  ·  exit 0 = cause found</text>
+</svg>

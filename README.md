@@ -1,8 +1,15 @@
 # Claude Code unknown skill
 
-Claude Code says `Unknown skill: <name>` and nothing on screen says why. This tool tells you the one cause out of seven — and the exact command or edit that fixes it.
+Claude Code says `Unknown skill: <name>` and nothing on screen says why. For any Claude Code user staring at that error, this tool tells you the one cause out of seven — and the exact command or edit that fixes it.
 
 Paste the skill name, get one named cause and one copy-pasteable fix. No live Claude Code session needed: it reads the skills folders, `SKILL.md` frontmatter, `.mcp.json`, and `~/.claude.json` on disk. Seven deliberately broken demo skills prove every diagnosis in seconds.
+
+[![tests](https://github.com/toukirtasnim/claude-unknown-skill/actions/workflows/test.yml/badge.svg)](https://github.com/toukirtasnim/claude-unknown-skill/actions/workflows/test.yml)
+
+![Terminal diagnosis: Unknown skill demo-skill, cause layout because the skill sits in .claude/skill instead of .claude/skills, fix is the exact mv command, 7 of 7 demos passed](assets/unknown-skill-diagnosis.svg)
+
+**Before:** `Unknown skill: demo-skill` — and no hint whether the folder, the name, the frontmatter, trust, scope, or an MCP server is to blame.
+**After:** one named cause (`layout`), the nearest match it found, and the exact `mv` that fixes it.
 
 ## Install
 
@@ -11,10 +18,10 @@ Requires Python 3. Standard library only — nothing to install.
 ```sh
 git clone https://github.com/toukirtasnim/claude-unknown-skill
 cd claude-unknown-skill
-chmod +x claude-unknown-skill
+python3 claude-unknown-skill --help
 ```
 
-Git does not preserve the executable bit on upload, so a raw clone needs the `chmod +x` step. If you skip it, run the tool as `python3 claude-unknown-skill ...` instead.
+That is the whole install: run it with `python3`, no setup step. Every command below uses that form.
 
 ## Quickstart
 
@@ -38,7 +45,7 @@ PASS mcp-dynamic — cause: mcp
 Diagnose your own skill the same way — point `--project` at the project that owns it:
 
 ```sh
-./claude-unknown-skill diagnose my-skill --project /path/to/my-project
+python3 claude-unknown-skill diagnose my-skill --project /path/to/my-project
 ```
 
 Your personal skills in `~/.claude/skills/` are checked automatically, so you do not need a separate run for those.
@@ -46,7 +53,7 @@ Your personal skills in `~/.claude/skills/` are checked automatically, so you do
 Then diagnose a real skill. This one lives under the singular `.claude/skill/` directory instead of `.claude/skills/`, so Claude Code cannot see it.
 
 ```sh
-./claude-unknown-skill diagnose demo-skill --project examples/demo/layout-singular
+python3 claude-unknown-skill diagnose demo-skill --project examples/demo/layout-singular
 ```
 
 ```text
@@ -61,7 +68,7 @@ Exit code 0 means a cause was found. Run the fix, then re-run the diagnose to co
 You can also paste the exact error text. The tool matches on the stable keyword `Unknown skill`, not on an exact full-string match, so wording differences in newer Claude Code versions do not break it.
 
 ```sh
-./claude-unknown-skill diagnose demo-skill "Unknown skill: demo-skill" --project examples/demo/layout-singular
+python3 claude-unknown-skill diagnose demo-skill "Unknown skill: demo-skill" --project examples/demo/layout-singular
 ```
 
 If the pasted text does not contain `Unknown skill`, the tool stops and prints `Not an Unknown-skill error` with a hint to paste the exact error text. Exit code 1.
@@ -71,7 +78,7 @@ If the pasted text does not contain `Unknown skill`, the tool stops and prints `
 If every project skill vanished at once in VS Code, the cause is usually trust, not the skill. Run the demo for it:
 
 ```sh
-./claude-unknown-skill demo vscode-trust
+python3 claude-unknown-skill demo vscode-trust
 ```
 
 ```text
@@ -90,14 +97,14 @@ The `/tmp/claude-unknown-skill-demo-…` directory is fresh on every run, so you
 Add `--json` to get one JSON object on stdout, nothing else:
 
 ```sh
-./claude-unknown-skill diagnose demo-skill --project examples/demo/layout-singular --json
+python3 claude-unknown-skill diagnose demo-skill --project examples/demo/layout-singular --json
 ```
 
 ```json
 {"skill": "demo-skill", "cause": "layout", "cause_name": "Layout \u2014 skill is in the wrong place", "detail": "the skill is not in a loadable location \u2014 the nearest match is .claude/skill/demo-skill/SKILL.md", "fix": "mkdir -p .claude/skills/demo-skill && mv .claude/skill/demo-skill/SKILL.md .claude/skills/demo-skill/SKILL.md", "found_at": null, "checked": [".claude/skills/demo-skill/SKILL.md", "~/.claude/skills/demo-skill/SKILL.md", ".claude/skill/demo-skill/SKILL.md"], "matched": true}
 ```
 
-`demo --all --json` returns one object with a `"results"` array and a top-level `"pass"` boolean. `demo --list` lists the seven fixtures plus the `control-ok` negative control.
+`demo --all --json` returns one object with a `"results"` array and a top-level `"pass"` boolean. `demo --list` lists the seven fixtures plus the `control-ok` negative control. There is no top-level `--list` for your own skills — `diagnose <name>` is the entry point, and its `Checked:` line (or the `checked` array in `--json`) shows every location it looked in.
 
 ## The 7 causes
 
@@ -121,7 +128,7 @@ Checked: .claude/skills/demo-skill/SKILL.md, ~/.claude/skills/demo-skill/SKILL.m
 Hint: check the spelling in the / menu, or paste the exact error text
 ```
 
-That output is from `./claude-unknown-skill diagnose demo-skill --project examples/demo/control-ok`, the shipped negative control.
+That output is from `python3 claude-unknown-skill diagnose demo-skill --project examples/demo/control-ok`, the shipped negative control.
 
 ## Exit codes
 
@@ -154,6 +161,17 @@ This is the not-found diagnoser. It is not a trigger analyser, not a frontmatter
 
 No other repo owns the error phrase: a GitHub search for "claude unknown skill" turns up no tool that diagnoses it.
 
+## Troubleshooting
+
+| Symptom | Likely reason | What to do |
+|---|---|---|
+| `Permission denied` running the tool | You ran it as `./claude-unknown-skill` and the file is not executable in your clone | Use the documented form: `python3 claude-unknown-skill ...` — no setup step needed |
+| Exit code 2, usage error | Missing skill name, a bad flag, or a `--project` / `--home` directory that does not exist or cannot be read | Check the path exists and re-run; `python3 claude-unknown-skill --help` prints the exact usage |
+| `Not an Unknown-skill error`, exit 1 | The pasted text does not contain `Unknown skill` | Paste the exact error line from the screen, or drop the pasted text and diagnose by name alone |
+| `No cause found`, exit 1 | The skill looks loadable from every location the tool can see | Check the spelling in the `/` menu, confirm `--project` points at the project Claude Code was started in, or paste the exact error text |
+| A demo prints `FAIL` | The tool's verdict differs from the fixture's expected cause — a real regression | Re-run `sh examples/demo/demo.sh`, then open an issue with the full output |
+| `python3: command not found` | Python 3 is not installed or not on your PATH | Install Python 3; the tool needs nothing beyond the standard library |
+
 ## FAQ
 
 **The skill is right there in `.claude/skills/`, but Claude Code says Unknown skill. Why?**
@@ -182,6 +200,19 @@ That is cause 7. If the server's static skill list does not include the skill, t
 
 **What does the 64-character name limit come from?**
 The open Agent Skills spec's rule for the `name` field (up to 64 characters, lowercase letters, numbers, and hyphens), corroborated by skill-authoring guides. It is stated here as the spec rule, not as a Claude Code behaviour beyond that sourcing.
+
+**Why does Claude Code say Unknown skill when the SKILL.md file exists?**
+Existence is not loadability: wrong folder (cause 1), a hidden character in the name (cause 2), disabling frontmatter (cause 3), plugin namespacing (cause 4), VS Code trust (cause 5), cloud scope (cause 6), and a dropped MCP skill (cause 7) all produce the same error. The diagnose checks them in a fixed order and names the first one that fails.
+
+**How do I check whether Claude Code can see my skill?**
+Run `python3 claude-unknown-skill diagnose <name> --project /path/to/my-project`. Exit 0 names the blocking cause and fix; exit 1 with `No cause found` means the skill looks loadable from the locations listed in `Checked:`.
+
+## More from this series
+
+- [claude-unknown-command](https://github.com/toukirtasnim/claude-unknown-command) — `Unknown command: /name`: the 11 causes a slash command does not load, one fix each.
+- [claude-subagent-not-used](https://github.com/toukirtasnim/claude-subagent-not-used) — a subagent Claude Code ignores: wrong folder, broken frontmatter, zero tools, deny rules.
+- [claude-skill-doctor](https://github.com/toukirtasnim/claude-skill-doctor) — a skill that loads but the model never invokes it.
+- [claude-hook-doctor](https://github.com/toukirtasnim/claude-hook-doctor) — a Claude Code hook that never fires.
 
 ## Verification
 
